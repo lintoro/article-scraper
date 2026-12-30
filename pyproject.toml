@@ -1,0 +1,18 @@
+[project]
+name = "article-scraper"
+version = "0.1.0"
+description = "教學與知識型網站文章抓取與 Markdown 知識庫整理工具"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "httpx>=0.28.0",
+    "playwright>=1.48.0",
+    "trafilatura>=2.0.0",
+    "uvicorn>=0.34.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]

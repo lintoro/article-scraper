@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Article Scraper — Markdown 知識庫收集器</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .nav-btn {
+      padding: 8px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); border-color: #bbf7d0; }
+    .pill.ok .dot { background: #16a34a; }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+    .pill.warn .dot { background: #d97706; }
+    .pill.err { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+    .pill.err .dot { background: #dc2626; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-title { margin: 0; font-size: 16px; font-weight: 700; }
+
+    .tabs { display: flex; gap: 6px; }
+    .tab-btn {
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label.lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .input-row { display: flex; gap: 8px; }
+    .input, textarea, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 120px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      resize: vertical;
+    }
+    .input:focus, textarea:focus, select:focus {
+      outline: 2px solid #bfdbfe;
+      border-color: var(--accent);
+    }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+    .log-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      height: 140px;
+      overflow-y: auto;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .log-line { margin-bottom: 2px; word-break: break-word; }
+    .log-line.ok { color: #86efac; }
+    .log-line.warn { color: #fcd34d; }
+    .log-line.err { color: #fca5a5; }
+
+    .progress-wrap { margin-bottom: 10px; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .progress-bar-bg {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .progress-bar-fill.done { background: #16a34a; }
+    .progress-bar-fill.err { background: #dc2626; }
+
+    /* Markdown 彈窗閱讀器 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .modal-dialog {
+      width: 100%;
+      max-width: 860px;
+      max-height: 88vh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      flex: 1;
+      min-width: 200px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      flex: 1;
+      line-height: 1.75;
+      font-size: 15px;
+    }
+    .md-rendered h1, .md-rendered h2, .md-rendered h3 { margin: 1.2em 0 0.5em; line-height: 1.35; }
+    .md-rendered p { margin: 0.7em 0; }
+    .md-rendered a { color: var(--accent); }
+    .md-rendered blockquote {
+      margin: 0.8em 0;
+      padding: 6px 14px;
+      border-left: 4px solid var(--accent);
+      background: #f8fafc;
+      color: #334155;
+    }
+    .md-rendered pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 13px;
+    }
+    .md-rendered code {
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9em;
+    }
+    .md-rendered pre code { background: transparent; padding: 0; }
+    .md-rendered ul, .md-rendered ol { padding-left: 1.5em; }
+    .md-raw {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .result-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .result-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      font-size: 13px;
+    }
+    .result-item.success { border-color: #bbf7d0; background: #f0fdf4; }
+    .result-item.skipped { border-color: #fde68a; background: #fffbeb; }
+    .result-item.failed { border-color: #fecaca; background: #fef2f2; }
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.err { background: var(--danger-bg); color: var(--danger); }
+    .url-text { word-break: break-all; color: var(--muted); font-size: 12px; }
+    .path-text {
+      margin-top: 4px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      word-break: break-all;
+      color: var(--text);
+    }
+
+    /* 檔案管理員風格：知識庫管理頁面 */
+    .explorer-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .explorer-layout { grid-template-columns: 1fr; }
+    }
+    .tree-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      max-height: 700px;
+      overflow-y: auto;
+    }
+    .tree-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin: 0 0 10px;
+      padding: 0 6px;
+    }
+    .tree-node {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13.5px;
+      color: var(--text);
+      user-select: none;
+    }
+    .tree-node:hover { background: #f8fafc; }
+    .tree-node.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .tree-children {
+      margin-left: 14px;
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+    .tree-count {
+      font-size: 11.5px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .tree-node.active .tree-count {
+      background: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .toolbar input { flex: 1; min-width: 200px; }
+
+    .file-table {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .file-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    .file-row:hover { border-color: #cbd5e1; }
+    .file-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .file-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .file-meta a { color: var(--accent); text-decoration: none; word-break: break-all; }
+    .file-meta a:hover { text-decoration: underline; }
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 13.5px;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Article Scraper</h1>
+        <p>教學與知識型網站文章抓取與 Markdown 知識庫整理工具</p>
+      </div>
+      <div class="nav-tabs">
+        <button type="button" class="nav-btn active" id="nav-scrape">文章抓取</button>
+        <button type="button" class="nav-btn" id="nav-kb">知識庫管理 (<span id="count-text">0</span>)</button>
+      </div>
+    </header>
+
+    <!-- 分頁一：文章抓取主頁（資料驅動專區快捷切換列） -->
+    <main id="page-scrape">
+      <section class="panel" id="site-preset-panel" style="margin-bottom: 16px;">
+        <div class="panel-head" style="margin-bottom: 10px; flex-wrap: wrap;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;" id="site-preset-tabs"></div>
+          <span class="hint" id="site-preset-hint" style="margin: 0;">點擊分類即可自動帶入網址並掃描文章，抓取後統一收錄至知識庫</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;" id="site-preset-chips"></div>
+      </section>
+      <div class="grid-2">
+        <!-- 左側：網址輸入與抓取 -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">抓取設定</h2>
+            <div class="tabs">
+              <button type="button" class="tab-btn active" id="tab-single">單網頁</button>
+              <button type="button" class="tab-btn" id="tab-batch">批次多行</button>
+              <button type="button" class="tab-btn" id="tab-discover">探索分類頁</button>
+            </div>
+          </div>
+
+          <div id="mode-single">
+            <div class="field">
+              <label class="lbl" for="single-url">文章網址</label>
+              <div class="input-row">
+                <input
+                  id="single-url"
+                  class="input"
+                  type="url"
+                  placeholder="https://www.nego.com.tw/latestArticles_con?id=..."
+                  autocomplete="off"
+                />
+                <button type="button" class="btn btn-primary" id="run-single">開始抓取</button>
+              </div>
+              <div class="hint">貼上單一文章 URL 後按 Enter 或點擊「開始抓取」，系統會自動處理靜態或動態網頁並存為 Markdown。</div>
+            </div>
+          </div>
+
+          <div id="mode-batch" style="display: none;">
+            <div class="field">
+              <label class="lbl" for="batch-urls">批次文章網址（每行一筆，上限 5 筆）</label>
+              <textarea
+                id="batch-urls"
+                placeholder="https://example.com/article-1&#10;https://example.com/article-2"
+              ></textarea>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                <span class="hint" style="margin-top: 0;">支援自動去重與動態網頁降級渲染</span>
+                <button type="button" class="btn btn-primary" id="run-batch">批次抓取</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="mode-discover" style="display: none;">
+            <div class="field">
+              <label class="lbl" for="discover-url">分類頁／列表頁網址</label>
+              <div class="input-row" style="flex-wrap: wrap;">
+                <input
+                  id="discover-url"
+                  class="input"
+                  type="url"
+                  placeholder="https://www.nego.com.tw/latestArticles?id=2"
+                  autocomplete="off"
+                  style="flex: 1; min-width: 220px;"
+                />
+                <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted);">
+                  <span>第</span>
+                  <input id="discover-start" class="input" type="number" min="1" value="1" style="width: 64px; padding: 8px;" />
+                  <span>～</span>
+                  <input id="discover-end" class="input" type="number" min="1" value="3" style="width: 64px; padding: 8px;" />
+                  <span>頁</span>
+                </div>
+                <button type="button" class="btn btn-primary" id="run-discover">掃描文章</button>
+              </div>
+              <div class="hint">先掃描該分類頁中的文章標題與連結，再勾選想要的文章進行抓取。</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右側：目前執行狀況與結果 -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">目前執行狀況</h2>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button type="button" class="btn btn-sm" id="abort-btn" style="display: none; color: var(--danger); border-color: #fecaca;">中止抓取</button>
+              <span class="pill" id="scrape-status">
+                <span class="dot"></span>
+                <span>待命中</span>
+              </span>
+            </div>
+          </div>
+          <div class="progress-wrap" id="progress-wrap" style="display: none;">
+            <div class="progress-meta">
+              <span id="progress-text">準備中...</span>
+              <span id="progress-pct">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+          </div>
+          <div class="log-box" id="exec-log">
+            <div class="log-line">系統就緒，等待執行指令...</div>
+          </div>
+          <div id="result-list" class="result-list">
+            <div class="empty-state">尚未執行抓取</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 探索分類頁結果（掃描後顯示） -->
+      <section class="panel" id="discover-panel" style="display: none;">
+        <div class="panel-head">
+          <h2 class="panel-title">分類頁文章清單 <span id="discover-count" class="badge">0 篇</span></h2>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-sm" id="discover-select-articles">預選單篇文章</button>
+            <button type="button" class="btn btn-sm" id="discover-select-all">全選目前</button>
+            <button type="button" class="btn btn-sm" id="discover-clear-all">取消全選</button>
+            <button type="button" class="btn btn-primary btn-sm" id="discover-scrape-selected" disabled>抓取勾選文章 (0)</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input id="discover-filter" class="input" type="text" placeholder="過濾掃描到的文章標題或網址..." />
+          <select id="discover-kind-filter" class="input" style="width: auto; min-width: 150px;">
+            <option value="all">全部類型</option>
+            <option value="article">只看單篇文章</option>
+            <option value="category">只看分類／頁面</option>
+          </select>
+        </div>
+        <div id="discover-list" class="result-list" style="max-height: 360px;"></div>
+      </section>
+    </main>
+
+    <!-- 分頁二：知識庫管理（檔案管理員風格） -->
+    <main id="page-kb" style="display: none;">
+      <div class="explorer-layout">
+        <!-- 左側：多層次目錄選單 -->
+        <aside class="tree-panel">
+          <h3 class="tree-title">知識庫目錄</h3>
+          <div id="kb-tree"></div>
+        </aside>
+
+        <!-- 右側：檔案清單與操作 -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">文章檔案管理</h2>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm" id="kb-sync-local" title="掃描本機 knowledge_base 資料夾，匯入尚未登記的 Markdown 檔案（例如從 Colab 轉錄完成的檔案）">同步本機 MD</button>
+              <button type="button" class="btn btn-sm" id="kb-fix-dates" style="display: none;" title="僅針對發表日為 2019-01-01 的文章補抓正確發表日期">修正 2019 日期</button>
+              <button type="button" class="btn btn-sm" id="kb-select-all">全選本頁</button>
+              <button type="button" class="btn btn-sm" id="kb-delete-selected" style="color: var(--danger); border-color: #fecaca;" disabled>刪除勾選 (0)</button>
+              <button type="button" class="btn btn-sm" id="refresh-btn">重新整理</button>
+            </div>
+          </div>
+
+          <div class="breadcrumb" id="kb-breadcrumb">📂 知識庫 / 全部文章</div>
+
+          <div class="toolbar">
+            <input id="search-input" class="input" type="text" placeholder="搜尋標題、來源或網址..." />
+            <select id="sort-select" class="input" style="width: auto; min-width: 170px;">
+              <option value="published_desc">發表時間：新 → 舊</option>
+              <option value="published_asc">發表時間：舊 → 新</option>
+              <option value="fetched_desc">抓取時間：新 → 舊</option>
+              <option value="fetched_asc">抓取時間：舊 → 新</option>
+              <option value="source_asc">來源類別：A → Z</option>
+              <option value="title_asc">文章標題：A → Z</option>
+            </select>
+            <select id="page-size-select" class="input" style="width: auto; min-width: 110px;">
+              <option value="30" selected>每頁 30 則</option>
+              <option value="50">每頁 50 則</option>
+              <option value="100">每頁 100 則</option>
+            </select>
+          </div>
+
+          <div id="article-list" class="file-table">
+            <div class="empty-state">載入中...</div>
+          </div>
+
+          <div id="kb-pagination" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px;">
+            <span id="kb-page-info" style="color: var(--muted);">第 1 / 1 頁（共 0 篇）</span>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm" id="kb-prev-page">上一頁</button>
+              <span>跳至第</span>
+              <input id="kb-jump-page" class="input" type="number" min="1" value="1" style="width: 64px; padding: 4px 8px; font-size: 13px;" />
+              <span>頁</span>
+              <button type="button" class="btn btn-sm" id="kb-jump-btn">前往</button>
+              <button type="button" class="btn btn-sm" id="kb-next-page">下一頁</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Markdown 彈窗閱讀器 -->
+  <div id="md-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title" id="md-modal-title">文章預覽</h3>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-sm" id="md-toggle-mode">切換原始碼</button>
+          <button type="button" class="btn btn-sm" id="md-copy-btn">複製 MD</button>
+          <button type="button" class="btn btn-sm" id="md-download-btn">下載 .md</button>
+          <button type="button" class="btn btn-sm" id="md-close-btn">關閉</button>
+        </div>
+      </div>
+      <div class="modal-body" id="md-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // 元素參考（先宣告避免 TDZ）
+    const navScrape = document.getElementById("nav-scrape");
+    const navKb = document.getElementById("nav-kb");
+    const pageScrape = document.getElementById("page-scrape");
+    const pageKb = document.getElementById("page-kb");
+    const sitePresetTabs = document.getElementById("site-preset-tabs");
+    const sitePresetChips = document.getElementById("site-preset-chips");
+
+    const tabSingle = document.getElementById("tab-single");
+    const tabBatch = document.getElementById("tab-batch");
+    const tabDiscover = document.getElementById("tab-discover");
+    const modeSingle = document.getElementById("mode-single");
+    const modeBatch = document.getElementById("mode-batch");
+    const modeDiscover = document.getElementById("mode-discover");
+
+    const singleInput = document.getElementById("single-url");
+    const batchInput = document.getElementById("batch-urls");
+    const discoverInput = document.getElementById("discover-url");
+
+    const SITE_PRESETS = [
+      {
+        id: "nego",
+        name: "一談就贏專區",
+        singlePlaceholder: "https://www.nego.com.tw/latestArticles_con?id=...",
+        discoverPlaceholder: "https://www.nego.com.tw/latestArticles?id=2",
+        categories: [
+          { label: "所有文章", url: "https://www.nego.com.tw/latestArticles?id=ALL" },
+          { label: "開課訊息", url: "https://www.nego.com.tw/latestArticles?id=1" },
+          { label: "談判", url: "https://www.nego.com.tw/latestArticles?id=2" },
+          { label: "銷售", url: "https://www.nego.com.tw/latestArticles?id=3" },
+          { label: "溝通", url: "https://www.nego.com.tw/latestArticles?id=4" },
+          { label: "服務", url: "https://www.nego.com.tw/latestArticles?id=5" },
+          { label: "經營管理", url: "https://www.nego.com.tw/latestArticles?id=6" },
+          { label: "團隊合作", url: "https://www.nego.com.tw/latestArticles?id=7" },
+          { label: "職場甘苦", url: "https://www.nego.com.tw/latestArticles?id=8" },
+          { label: "自我成長", url: "https://www.nego.com.tw/latestArticles?id=9" },
+          { label: "好書導讀", url: "https://www.nego.com.tw/latestArticles?id=10" },
+          { label: "從電影到NBA", url: "https://www.nego.com.tw/latestArticles?id=11" },
+          { label: "生活隨想", url: "https://www.nego.com.tw/latestArticles?id=12" },
+        ],
+      },
+      {
+        id: "daren",
+        name: "大人學專區",
+        singlePlaceholder: "https://www.darencademy.com/article/view/id/...",
+        discoverPlaceholder: "https://www.darencademy.com/article/category/id/3",
+        categories: [
+          { label: "首頁最新文章", url: "https://www.darencademy.com/" },
+          { label: "局的思考", url: "https://www.darencademy.com/article/category/id/3" },
+          { label: "職場生涯", url: "https://www.darencademy.com/article/category/id/4" },
+          { label: "人際關係", url: "https://www.darencademy.com/article/category/id/5" },
+          { label: "感情策略", url: "https://www.darencademy.com/article/category/id/6" },
+          { label: "個人管理", url: "https://www.darencademy.com/article/category/id/7" },
+          { label: "創業經營", url: "https://www.darencademy.com/article/category/id/8" },
+          { label: "財務知識", url: "https://www.darencademy.com/article/category/id/9" },
+          { label: "表達溝通", url: "https://www.darencademy.com/article/category/id/10" },
+          { label: "生活隨筆", url: "https://www.darencademy.com/article/category/id/11" },
+        ],
+      },
+      {
+        id: "crisis",
+        name: "危機邊界專區",
+        singlePlaceholder: "https://crisismanagement.com.tw/2021/...",
+        discoverPlaceholder: "https://crisismanagement.com.tw/category/casestudy/",
+        categories: [
+          { label: "危機處理行動指南", url: "https://crisismanagement.com.tw/category/crsis-management-action-guide/" },
+          { label: "案例拆解", url: "https://crisismanagement.com.tw/category/casestudy/" },
+          { label: "危機心法", url: "https://crisismanagement.com.tw/category/mantra/" },
+          { label: "危機做法", url: "https://crisismanagement.com.tw/category/crisis-sop/" },
+          { label: "書籍推薦", url: "https://crisismanagement.com.tw/category/books/" },
+          { label: "YouTube 危機小學堂", url: "https://crisismanagement.com.tw/category/video/youtube/caseviedo/" },
+          { label: "YouTube 危機心法影片", url: "https://crisismanagement.com.tw/category/video/youtube/mindsetvideo/" },
+          { label: "Podcast（自動過濾無重點頁）", url: "https://crisismanagement.com.tw/category/video/podcast/" },
+        ],
+      },
+    ];
+
+    let activePresetId = SITE_PRESETS[0].id;
+
+    function renderSitePresets() {
+      sitePresetTabs.innerHTML = SITE_PRESETS.map((p) => {
+        const cls = p.id === activePresetId ? "tab-btn active" : "tab-btn";
+        return `<button type="button" class="${cls}" data-preset="${p.id}">${escapeHtml(p.name)}</button>`;
+      }).join("");
+      const current = SITE_PRESETS.find((p) => p.id === activePresetId) || SITE_PRESETS[0];
+      singleInput.placeholder = current.singlePlaceholder;
+      discoverInput.placeholder = current.discoverPlaceholder;
+      sitePresetChips.innerHTML = current.categories.map((c) => (
+        `<button type="button" class="btn btn-sm quick-cat-btn" data-url="${escapeHtml(c.url)}">${escapeHtml(c.label)}</button>`
+      )).join("");
+
+      sitePresetTabs.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activePresetId = btn.getAttribute("data-preset");
+          renderSitePresets();
+        });
+      });
+      sitePresetChips.querySelectorAll(".quick-cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const url = btn.getAttribute("data-url");
+          if (!url) return;
+          switchTab("discover");
+          discoverInput.value = url;
+          runDiscover();
+        });
+      });
+    }
+
+    function switchMainNav(active) {
+      [navScrape, navKb].forEach((b) => b.classList.remove("active"));
+      if (active === "kb") {
+        navKb.classList.add("active");
+        pageKb.style.display = "";
+        pageScrape.style.display = "none";
+        loadArticles();
+      } else {
+        navScrape.classList.add("active");
+        pageScrape.style.display = "";
+        pageKb.style.display = "none";
+      }
+    }
+
+    navScrape.addEventListener("click", () => switchMainNav("scrape"));
+    navKb.addEventListener("click", () => switchMainNav("kb"));
+
+    function switchTab(active) {
+      [tabSingle, tabBatch, tabDiscover].forEach((t) => t.classList.remove("active"));
+      modeSingle.style.display = "none";
+      modeBatch.style.display = "none";
+      modeDiscover.style.display = "none";
+      if (active === "single") {
+        tabSingle.classList.add("active");
+        modeSingle.style.display = "";
+      } else if (active === "batch") {
+        tabBatch.classList.add("active");
+        modeBatch.style.display = "";
+      } else {
+        tabDiscover.classList.add("active");
+        modeDiscover.style.display = "";
+      }
+    }
+    tabSingle.addEventListener("click", () => switchTab("single"));
+    tabBatch.addEventListener("click", () => switchTab("batch"));
+    tabDiscover.addEventListener("click", () => switchTab("discover"));
+    const discoverStart = document.getElementById("discover-start");
+    const discoverEnd = document.getElementById("discover-end");
+    const runSingleBtn = document.getElementById("run-single");
+    const runBatchBtn = document.getElementById("run-batch");
+    const runDiscoverBtn = document.getElementById("run-discover");
+    const scrapeStatus = document.getElementById("scrape-status");
+    const abortBtn = document.getElementById("abort-btn");
+    const progressWrap = document.getElementById("progress-wrap");
+    const progressText = document.getElementById("progress-text");
+    const progressPct = document.getElementById("progress-pct");
+    const progressFill = document.getElementById("progress-fill");
+    const execLog = document.getElementById("exec-log");
+    const resultList = document.getElementById("result-list");
+
+    const discoverPanel = document.getElementById("discover-panel");
+    const discoverCount = document.getElementById("discover-count");
+    const discoverFilter = document.getElementById("discover-filter");
+    const discoverKindFilter = document.getElementById("discover-kind-filter");
+    const discoverList = document.getElementById("discover-list");
+    const discoverSelectArticlesBtn = document.getElementById("discover-select-articles");
+    const discoverSelectAllBtn = document.getElementById("discover-select-all");
+    const discoverClearAllBtn = document.getElementById("discover-clear-all");
+    const discoverScrapeBtn = document.getElementById("discover-scrape-selected");
+
+    const kbTree = document.getElementById("kb-tree");
+    const kbBreadcrumb = document.getElementById("kb-breadcrumb");
+    const articleList = document.getElementById("article-list");
+    const searchInput = document.getElementById("search-input");
+    const sortSelect = document.getElementById("sort-select");
+    const pageSizeSelect = document.getElementById("page-size-select");
+    const kbPagination = document.getElementById("kb-pagination");
+    const kbPageInfo = document.getElementById("kb-page-info");
+    const kbPrevPageBtn = document.getElementById("kb-prev-page");
+    const kbNextPageBtn = document.getElementById("kb-next-page");
+    const kbJumpInput = document.getElementById("kb-jump-page");
+    const kbJumpBtn = document.getElementById("kb-jump-btn");
+    const kbSyncLocalBtn = document.getElementById("kb-sync-local");
+    const kbFixDatesBtn = document.getElementById("kb-fix-dates");
+    const kbSelectAllBtn = document.getElementById("kb-select-all");
+    const kbDeleteBtn = document.getElementById("kb-delete-selected");
+    const countText = document.getElementById("count-text");
+    const refreshBtn = document.getElementById("refresh-btn");
+
+    let allArticles = [];
+    let allSkippedUrls = new Set();
+    let discoveredArticles = [];
+    const selectedDiscoverUrls = new Set();
+    const selectedArticleIds = new Set();
+    let currentFolder = { source: null, year: null, month: null }; // null 表示全部
+    const expandedTreeNodes = new Set(); // 記錄已展開的節點 key，預設全部折合
+    let currentPage = 1;
+    let abortRequested = false;
+
+    function normalizeUrlClient(rawUrl) {
+      try {
+        const u = new URL((rawUrl || "").trim());
+        u.hash = "";
+        const params = [];
+        u.searchParams.forEach((v, k) => { if (v !== "") params.push([k, v]); });
+        params.sort((a, b) => a[0].localeCompare(b[0]));
+        u.search = params.length ? "?" + params.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&") : "";
+        u.pathname = u.pathname.replace(/\/+$/, "") || "/";
+        return u.toString();
+      } catch {
+        return (rawUrl || "").trim();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function addLog(msg, level = "") {
+      const now = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+      const line = document.createElement("div");
+      line.className = "log-line" + (level ? " " + level : "");
+      line.textContent = `[${now}] ${msg}`;
+      execLog.appendChild(line);
+      execLog.scrollTop = execLog.scrollHeight;
+    }
+
+    function setStatus(type, text) {
+      scrapeStatus.className = "pill" + (type ? " " + type : "");
+      scrapeStatus.innerHTML = `<span class="dot"></span><span>${escapeHtml(text)}</span>`;
+    }
+
+    function renderResults(results) {
+      if (!results || results.length === 0) {
+        resultList.innerHTML = `<div class="empty-state">沒有回傳結果</div>`;
+        return;
+      }
+      const labelMap = {
+        success: { text: "成功", cls: "ok" },
+        skipped: { text: "略過", cls: "warn" },
+        failed: { text: "失敗", cls: "err" },
+      };
+      resultList.innerHTML = results.map((item) => {
+        const info = labelMap[item.status] || { text: item.status, cls: "" };
+        const detail = item.file_path
+          ? `<div class="path-text">${escapeHtml(item.file_path)}</div>`
+          : `<div class="path-text">${escapeHtml(item.reason || "")}</div>`;
+        return `
+          <div class="result-item ${escapeHtml(item.status)}">
+            <div class="result-top">
+              <span class="badge ${info.cls}">${escapeHtml(info.text)}</span>
+            </div>
+            <div class="url-text">${escapeHtml(item.url)}</div>
+            ${detail}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateProgress(done, total, state = "") {
+      progressWrap.style.display = total > 0 ? "" : "none";
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      progressText.textContent = `已完成 ${done} / ${total} 篇`;
+      progressPct.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+      progressFill.className = "progress-bar-fill" + (state ? " " + state : "");
+    }
+
+    abortBtn.addEventListener("click", () => {
+      abortRequested = true;
+      abortBtn.disabled = true;
+      abortBtn.textContent = "中止中...";
+      addLog("已送出中止請求，將在目前這篇完成後停止...", "warn");
+    });
+
+    async function runScrape(urls) {
+      if (!urls.length) {
+        setStatus("warn", "請輸入網址");
+        addLog("未輸入有效網址", "warn");
+        return;
+      }
+      abortRequested = false;
+      runSingleBtn.disabled = true;
+      runBatchBtn.disabled = true;
+      discoverScrapeBtn.disabled = true;
+      abortBtn.style.display = urls.length > 1 ? "" : "none";
+      abortBtn.disabled = false;
+      abortBtn.textContent = "中止抓取";
+
+      setStatus("warn", "抓取中...");
+      updateProgress(0, urls.length);
+      addLog(`開始抓取 ${urls.length} 筆網址...`, "warn");
+      resultList.innerHTML = `<div class="empty-state">正在抓取與轉換 Markdown，請稍候...</div>`;
+
+      const allResults = [];
+      let hasError = false;
+      try {
+        for (let i = 0; i < urls.length; i++) {
+          if (abortRequested) {
+            addLog(`已中止剩餘抓取（共完成 ${i} / ${urls.length} 篇）`, "warn");
+            break;
+          }
+          const targetUrl = urls[i];
+          setStatus("warn", `抓取中 (${i + 1}/${urls.length})`);
+          const res = await fetch("/api/scrape", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ urls: [targetUrl] }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.detail || `HTTP ${res.status}`);
+          }
+          if (data.results && data.results.length) {
+            allResults.push(...data.results);
+          }
+          renderResults(allResults);
+          updateProgress(i + 1, urls.length);
+        }
+
+        const okCount = allResults.filter((r) => r.status === "success").length;
+        const skipCount = allResults.filter((r) => r.status === "skipped").length;
+        const failCount = allResults.filter((r) => r.status === "failed").length;
+        if (abortRequested) {
+          setStatus("warn", "已中止抓取");
+          updateProgress(allResults.length, urls.length, "done");
+        } else {
+          setStatus("ok", "抓取完成");
+          updateProgress(urls.length, urls.length, failCount ? "err" : "done");
+          addLog(`抓取完成：成功 ${okCount}、略過 ${skipCount}、失敗 ${failCount}`, failCount ? "warn" : "ok");
+        }
+        await loadArticles();
+        if (discoveredArticles.length) renderDiscovered();
+      } catch (err) {
+        hasError = true;
+        setStatus("err", "發生錯誤");
+        updateProgress(allResults.length, urls.length, "err");
+        addLog(`抓取錯誤：${err.message}`, "err");
+        if (!allResults.length) {
+          resultList.innerHTML = `<div class="result-item failed"><div class="path-text">${escapeHtml(err.message)}</div></div>`;
+        }
+      } finally {
+        runSingleBtn.disabled = false;
+        runBatchBtn.disabled = false;
+        abortBtn.style.display = "none";
+        updateDiscoverSelectedCount();
+      }
+    }
+
+    function isCategoryListUrl(rawUrl) {
+      try {
+        const u = new URL(rawUrl);
+        const path = u.pathname.toLowerCase();
+        if (path.endsWith("/latestarticles") || path.endsWith("/latestarticles/")) {
+          return true;
+        }
+        if (u.hostname.includes("darencademy.com") && (path === "" || path === "/" || path.includes("/article/category/") || path.includes("/article/author/"))) {
+          return true;
+        }
+        if (u.hostname.includes("crisismanagement.com.tw") && (path === "" || path === "/" || /^\/20\d{2}(\/\d{1,2}){0,2}\/?$/.test(path))) {
+          return true;
+        }
+        if (/\/page\/\d+\/?$/.test(path)) {
+          return true;
+        }
+        return /\/(category|categories|tag|tags|archive|archives|list)\b/.test(path);
+      } catch {
+        return false;
+      }
+    }
+
+    runSingleBtn.addEventListener("click", () => {
+      const url = singleInput.value.trim();
+      if (url && isCategoryListUrl(url)) {
+        addLog("偵測到分類／列表頁網址，已自動切換為「探索分類頁」模式", "warn");
+        switchTab("discover");
+        discoverInput.value = url;
+        runDiscover();
+        return;
+      }
+      runScrape(url ? [url] : []);
+    });
+    singleInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runSingleBtn.click();
+      }
+    });
+    runBatchBtn.addEventListener("click", () => {
+      const urls = batchInput.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      runScrape(urls);
+    });
+
+    // 探索分類頁
+    function updateDiscoverSelectedCount() {
+      discoverScrapeBtn.textContent = `抓取勾選文章 (${selectedDiscoverUrls.size})`;
+      discoverScrapeBtn.disabled = selectedDiscoverUrls.size === 0;
+    }
+
+    function getFilteredDiscovered() {
+      const q = discoverFilter.value.trim().toLowerCase();
+      const kindFilter = discoverKindFilter.value;
+      return discoveredArticles.filter((item) => {
+        if (kindFilter !== "all" && (item.kind || "category") !== kindFilter) return false;
+        if (!q) return true;
+        return (
+          (item.title || "").toLowerCase().includes(q) ||
+          (item.url || "").toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderDiscovered() {
+      const filtered = getFilteredDiscovered();
+      discoverCount.textContent = `${filtered.length} 篇`;
+
+      if (!filtered.length) {
+        discoverList.innerHTML = `<div class="empty-state">沒有符合條件的文章連結</div>`;
+        return;
+      }
+
+      const savedUrls = new Set(allArticles.map((a) => normalizeUrlClient(a.url)));
+      discoverList.innerHTML = filtered.map((item) => {
+        const checked = selectedDiscoverUrls.has(item.url) ? "checked" : "";
+        const normUrl = normalizeUrlClient(item.url);
+        const isSaved = savedUrls.has(normUrl);
+        const isSkipped = !isSaved && allSkippedUrls.has(normUrl);
+        const kindBadge = (item.kind || "category") === "article"
+          ? `<span class="badge" style="margin-right: 6px;">單篇文章</span>`
+          : `<span class="badge warn" style="margin-right: 6px;">分類/頁面</span>`;
+        const statusBadge = isSaved
+          ? `<span class="badge ok" style="margin-left: 6px;">已收錄</span>`
+          : isSkipped
+            ? `<span class="badge" style="margin-left: 6px; background: #e2e8f0; color: #475569;">已略過</span>`
+            : "";
+        return `
+          <label class="result-item" style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+            <input type="checkbox" class="discover-chk" data-url="${escapeHtml(item.url)}" ${checked} style="margin-top: 4px;" />
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-weight: 600; color: var(--text);">${kindBadge}${escapeHtml(item.title)}${statusBadge}</div>
+              <div class="url-text">${escapeHtml(item.url)}</div>
+            </div>
+          </label>
+        `;
+      }).join("");
+
+      discoverList.querySelectorAll(".discover-chk").forEach((chk) => {
+        chk.addEventListener("change", (e) => {
+          const u = e.target.getAttribute("data-url");
+          if (e.target.checked) selectedDiscoverUrls.add(u);
+          else selectedDiscoverUrls.delete(u);
+          updateDiscoverSelectedCount();
+        });
+      });
+    }
+
+    async function runDiscover() {
+      const url = discoverInput.value.trim();
+      if (!url) {
+        setStatus("warn", "請輸入分類頁網址");
+        return;
+      }
+      const startPage = Math.max(1, Number(discoverStart.value) || 1);
+      const endPage = Math.max(startPage, Number(discoverEnd.value) || startPage);
+      runDiscoverBtn.disabled = true;
+      setStatus("warn", "掃描分類頁中...");
+      addLog(`開始掃描分類頁（第 ${startPage}～${endPage} 頁）：${url}`, "warn");
+      discoverPanel.style.display = "";
+      discoverList.innerHTML = `<div class="empty-state">正在掃描網頁中的文章連結，請稍候...</div>`;
+
+      try {
+        const res = await fetch("/api/discover", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, start_page: startPage, end_page: endPage }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || `HTTP ${res.status}`);
+        }
+        discoveredArticles = data.articles || [];
+        selectedDiscoverUrls.clear();
+        const savedUrls = new Set(allArticles.map((a) => normalizeUrlClient(a.url)));
+        discoveredArticles.forEach((item) => {
+          const normUrl = normalizeUrlClient(item.url);
+          if ((item.kind || "category") === "article" && !savedUrls.has(normUrl) && !allSkippedUrls.has(normUrl)) {
+            selectedDiscoverUrls.add(item.url);
+          }
+        });
+        updateDiscoverSelectedCount();
+        renderDiscovered();
+        const totalInfo = data.total_pages ? ` / 共 ${data.total_pages} 頁` : "";
+        setStatus("ok", `掃描完成（${discoveredArticles.length} 篇${totalInfo}）`);
+        addLog(`掃描完成：找到 ${discoveredArticles.length} 篇文章${totalInfo}`, "ok");
+      } catch (err) {
+        setStatus("err", "掃描失敗");
+        addLog(`掃描失敗：${err.message}`, "err");
+        discoverList.innerHTML = `<div class="result-item failed"><div class="path-text">${escapeHtml(err.message)}</div></div>`;
+      } finally {
+        runDiscoverBtn.disabled = false;
+      }
+    }
+
+    runDiscoverBtn.addEventListener("click", runDiscover);
+    discoverInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runDiscover();
+      }
+    });
+    discoverFilter.addEventListener("input", renderDiscovered);
+    discoverKindFilter.addEventListener("change", renderDiscovered);
+    discoverSelectArticlesBtn.addEventListener("click", () => {
+      selectedDiscoverUrls.clear();
+      discoveredArticles.forEach((item) => {
+        if ((item.kind || "category") === "article") {
+          selectedDiscoverUrls.add(item.url);
+        }
+      });
+      renderDiscovered();
+      updateDiscoverSelectedCount();
+    });
+    discoverSelectAllBtn.addEventListener("click", () => {
+      getFilteredDiscovered().forEach((item) => {
+        selectedDiscoverUrls.add(item.url);
+      });
+      renderDiscovered();
+      updateDiscoverSelectedCount();
+    });
+    discoverClearAllBtn.addEventListener("click", () => {
+      selectedDiscoverUrls.clear();
+      renderDiscovered();
+      updateDiscoverSelectedCount();
+    });
+    discoverScrapeBtn.addEventListener("click", async () => {
+      const urls = Array.from(selectedDiscoverUrls);
+      if (!urls.length) return;
+      await runScrape(urls);
+    });
+
+    // 知識庫管理：多層次目錄樹（來源 → 年 → 月，預設折合）
+    function getArticleYearMonth(a) {
+      const dateStr = (a.published_at || a.fetched_at || "").slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(dateStr)) {
+        return { year: dateStr.slice(0, 4), month: dateStr };
+      }
+      return { year: "未分類", month: "未分類" };
+    }
+
+    function buildTree() {
+      const treeData = {};
+      allArticles.forEach((a) => {
+        const src = a.source || "unknown";
+        const { year, month } = getArticleYearMonth(a);
+        if (!treeData[src]) treeData[src] = { count: 0, years: {} };
+        treeData[src].count += 1;
+        if (!treeData[src].years[year]) treeData[src].years[year] = { count: 0, months: {} };
+        treeData[src].years[year].count += 1;
+        treeData[src].years[year].months[month] = (treeData[src].years[year].months[month] || 0) + 1;
+      });
+
+      const isAll = currentFolder.source === null;
+      let html = `
+        <div class="tree-node ${isAll ? "active" : ""}" data-source="" data-year="" data-month="">
+          <span>📁 全部文章</span>
+          <span class="tree-count">${allArticles.length}</span>
+        </div>
+      `;
+
+      Object.keys(treeData).sort().forEach((src) => {
+        const srcInfo = treeData[src];
+        const srcKey = `src:${src}`;
+        const isSrcExpanded = expandedTreeNodes.has(srcKey);
+        const isSrcActive = currentFolder.source === src && currentFolder.year === null;
+        html += `
+          <div class="tree-node ${isSrcActive ? "active" : ""}" data-toggle="${escapeHtml(srcKey)}" data-source="${escapeHtml(src)}" data-year="" data-month="">
+            <span><span style="display:inline-block;width:14px;font-size:11px;">${isSrcExpanded ? "▼" : "▶"}</span> ${isSrcExpanded ? "📂" : "📁"} ${escapeHtml(src)}</span>
+            <span class="tree-count">${srcInfo.count}</span>
+          </div>
+        `;
+        if (isSrcExpanded) {
+          html += `<div class="tree-children">`;
+          Object.keys(srcInfo.years).sort().reverse().forEach((yr) => {
+            const yrInfo = srcInfo.years[yr];
+            const yrKey = `year:${src}:${yr}`;
+            const isYrExpanded = expandedTreeNodes.has(yrKey);
+            const isYrActive = currentFolder.source === src && currentFolder.year === yr && currentFolder.month === null;
+            html += `
+              <div class="tree-node ${isYrActive ? "active" : ""}" data-toggle="${escapeHtml(yrKey)}" data-source="${escapeHtml(src)}" data-year="${escapeHtml(yr)}" data-month="">
+                <span><span style="display:inline-block;width:14px;font-size:11px;">${isYrExpanded ? "▼" : "▶"}</span> ${escapeHtml(yr)} 年</span>
+                <span class="tree-count">${yrInfo.count}</span>
+              </div>
+            `;
+            if (isYrExpanded) {
+              html += `<div class="tree-children">`;
+              Object.keys(yrInfo.months).sort().reverse().forEach((m) => {
+                const isMonthActive = currentFolder.source === src && currentFolder.year === yr && currentFolder.month === m;
+                const label = m === "未分類" ? "未分類" : `${Number(m.slice(5, 7))} 月`;
+                html += `
+                  <div class="tree-node ${isMonthActive ? "active" : ""}" data-source="${escapeHtml(src)}" data-year="${escapeHtml(yr)}" data-month="${escapeHtml(m)}">
+                    <span>📅 ${escapeHtml(label)}</span>
+                    <span class="tree-count">${yrInfo.months[m]}</span>
+                  </div>
+                `;
+              });
+              html += `</div>`;
+            }
+          });
+          html += `</div>`;
+        }
+      });
+
+      kbTree.innerHTML = html;
+      kbTree.querySelectorAll(".tree-node").forEach((node) => {
+        node.addEventListener("click", () => {
+          const toggleKey = node.getAttribute("data-toggle");
+          const src = node.getAttribute("data-source") || null;
+          const yr = node.getAttribute("data-year") || null;
+          const month = node.getAttribute("data-month") || null;
+
+          if (toggleKey) {
+            if (expandedTreeNodes.has(toggleKey)) expandedTreeNodes.delete(toggleKey);
+            else expandedTreeNodes.add(toggleKey);
+          }
+
+          currentFolder = { source: src, year: yr, month: month };
+          currentPage = 1;
+          renderBreadcrumb();
+          buildTree();
+          renderArticles();
+        });
+      });
+    }
+
+    function renderBreadcrumb() {
+      const parts = ["📂 知識庫"];
+      if (!currentFolder.source) {
+        parts.push("全部文章");
+      } else {
+        parts.push(currentFolder.source);
+        if (currentFolder.year) parts.push(currentFolder.year === "未分類" ? "未分類" : `${currentFolder.year} 年`);
+        if (currentFolder.month && currentFolder.month !== "未分類") parts.push(`${Number(currentFolder.month.slice(5, 7))} 月`);
+      }
+      kbBreadcrumb.textContent = parts.join(" / ");
+    }
+
+    function updateKbSelectedCount() {
+      kbDeleteBtn.textContent = `刪除勾選 (${selectedArticleIds.size})`;
+      kbDeleteBtn.disabled = selectedArticleIds.size === 0;
+    }
+
+    function getFilteredSortedArticles() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = allArticles.filter((a) => {
+        const ym = getArticleYearMonth(a);
+        if (currentFolder.source && (a.source || "unknown") !== currentFolder.source) return false;
+        if (currentFolder.year && ym.year !== currentFolder.year) return false;
+        if (currentFolder.month && ym.month !== currentFolder.month) return false;
+        if (!q) return true;
+        return (
+          (a.title || "").toLowerCase().includes(q) ||
+          (a.source || "").toLowerCase().includes(q) ||
+          (a.url || "").toLowerCase().includes(q)
+        );
+      });
+
+      const mode = sortSelect.value;
+      filtered.sort((a, b) => {
+        if (mode === "published_desc") return (b.published_at || "").localeCompare(a.published_at || "");
+        if (mode === "published_asc") return (a.published_at || "").localeCompare(b.published_at || "");
+        if (mode === "fetched_asc") return (a.fetched_at || "").localeCompare(b.fetched_at || "");
+        if (mode === "source_asc") return (a.source || "").localeCompare(b.source || "");
+        if (mode === "title_asc") return (a.title || "").localeCompare(b.title || "");
+        return (b.fetched_at || "").localeCompare(a.fetched_at || "");
+      });
+      return filtered;
+    }
+
+    function getPagedArticles() {
+      const filtered = getFilteredSortedArticles();
+      const pageSize = Number(pageSizeSelect.value) || 30;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+      const start = (currentPage - 1) * pageSize;
+      return {
+        totalItems: filtered.length,
+        totalPages,
+        items: filtered.slice(start, start + pageSize),
+      };
+    }
+
+    function renderArticles() {
+      const q = searchInput.value.trim();
+      const { totalItems, totalPages, items: paged } = getPagedArticles();
+
+      kbPageInfo.textContent = `第 ${currentPage} / ${totalPages} 頁（共 ${totalItems} 篇）`;
+      kbPrevPageBtn.disabled = currentPage <= 1;
+      kbNextPageBtn.disabled = currentPage >= totalPages;
+      kbJumpInput.max = String(totalPages);
+      kbJumpInput.value = String(currentPage);
+
+      if (!paged.length) {
+        articleList.innerHTML = `<div class="empty-state">${q ? "找不到符合條件的文章" : "此目錄目前沒有文章"}</div>`;
+        return;
+      }
+
+      articleList.innerHTML = paged.map((a) => {
+        const checked = selectedArticleIds.has(a.id) ? "checked" : "";
+        return `
+        <article class="file-row">
+          <input type="checkbox" class="kb-chk" data-id="${a.id}" ${checked} style="margin-top: 5px;" />
+          <div style="min-width: 0; flex: 1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+              <span class="badge">${escapeHtml(a.source || "unknown")}</span>
+              <span style="font-size: 12px; color: var(--muted);">發表：${escapeHtml(a.published_at || "-")} ｜ 抓取：${escapeHtml((a.fetched_at || "").slice(0, 10))}</span>
+            </div>
+            <h3 class="file-title"><a href="#" class="open-md-btn" data-id="${a.id}" data-title="${escapeHtml(a.title || "Untitled")}" style="color: inherit; text-decoration: none;">📄 ${escapeHtml(a.title || "Untitled")}</a></h3>
+            <div class="file-meta">
+              <span>來源：<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(a.url)}</a></span>
+              <span><a href="#" class="open-md-btn" data-id="${a.id}" data-title="${escapeHtml(a.title || "Untitled")}">閱讀 MD</a></span>
+              <span><a href="/api/articles/${a.id}/content" target="_blank" rel="noopener noreferrer">開新分頁</a></span>
+            </div>
+          </div>
+        </article>
+      `;
+      }).join("");
+
+      articleList.querySelectorAll(".kb-chk").forEach((chk) => {
+        chk.addEventListener("change", (e) => {
+          const id = Number(e.target.getAttribute("data-id"));
+          if (e.target.checked) selectedArticleIds.add(id);
+          else selectedArticleIds.delete(id);
+          updateKbSelectedCount();
+        });
+      });
+
+      articleList.querySelectorAll(".open-md-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          const id = Number(btn.getAttribute("data-id"));
+          const title = btn.getAttribute("data-title") || "文章預覽";
+          openMdModal(id, title);
+        });
+      });
+    }
+
+    // Markdown 彈窗閱讀器
+    const mdModal = document.getElementById("md-modal");
+    const mdModalTitle = document.getElementById("md-modal-title");
+    const mdModalBody = document.getElementById("md-modal-body");
+    const mdToggleBtn = document.getElementById("md-toggle-mode");
+    const mdCopyBtn = document.getElementById("md-copy-btn");
+    const mdDownloadBtn = document.getElementById("md-download-btn");
+    const mdCloseBtn = document.getElementById("md-close-btn");
+
+    let currentMdRaw = "";
+    let currentMdTitle = "article";
+    let mdRawMode = false;
+
+    function renderMarkdownSafe(md) {
+      let text = md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/m, "");
+      const lines = text.split(/\r?\n/);
+      const html = [];
+      let inCode = false;
+      let codeLines = [];
+      let inList = false;
+
+      const formatInline = (s) => {
+        let out = escapeHtml(s);
+        out = out.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, '<img src="$2" alt="$1" loading="lazy" style="max-width:100%;height:auto;border-radius:8px;margin:8px 0;display:block;" />');
+        out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        return out;
+      };
+
+      for (const line of lines) {
+        if (line.startsWith("```")) {
+          if (inList) { html.push("</ul>"); inList = false; }
+          if (!inCode) { inCode = true; codeLines = []; }
+          else { html.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`); inCode = false; }
+          continue;
+        }
+        if (inCode) { codeLines.push(line); continue; }
+
+        if (/^[-*]\s+/.test(line)) {
+          if (!inList) { html.push("<ul>"); inList = true; }
+          html.push(`<li>${formatInline(line.replace(/^[-*]\s+/, ""))}</li>`);
+          continue;
+        }
+        if (inList) { html.push("</ul>"); inList = false; }
+
+        if (line.startsWith("### ")) html.push(`<h3>${formatInline(line.slice(4))}</h3>`);
+        else if (line.startsWith("## ")) html.push(`<h2>${formatInline(line.slice(3))}</h2>`);
+        else if (line.startsWith("# ")) html.push(`<h1>${formatInline(line.slice(2))}</h1>`);
+        else if (line.startsWith("> ")) html.push(`<blockquote>${formatInline(line.slice(2))}</blockquote>`);
+        else if (line.trim() === "") continue;
+        else html.push(`<p>${formatInline(line)}</p>`);
+      }
+      if (inList) html.push("</ul>");
+      if (inCode) html.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+      return `<div class="md-rendered">${html.join("")}</div>`;
+    }
+
+    function renderMdModalBody() {
+      if (mdRawMode) {
+        mdModalBody.innerHTML = `<pre class="md-raw">${escapeHtml(currentMdRaw)}</pre>`;
+        mdToggleBtn.textContent = "切換排版預覽";
+      } else {
+        mdModalBody.innerHTML = renderMarkdownSafe(currentMdRaw);
+        mdToggleBtn.textContent = "切換原始碼";
+      }
+    }
+
+    async function openMdModal(articleId, title) {
+      currentMdTitle = title;
+      mdModalTitle.textContent = title;
+      mdRawMode = false;
+      mdModalBody.innerHTML = `<div class="empty-state">載入文章內容中...</div>`;
+      mdModal.style.display = "flex";
+      try {
+        const res = await fetch(`/api/articles/${articleId}/content`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        currentMdRaw = await res.text();
+        renderMdModalBody();
+      } catch (err) {
+        mdModalBody.innerHTML = `<div class="result-item failed"><div class="path-text">讀取失敗：${escapeHtml(err.message)}</div></div>`;
+      }
+    }
+
+    mdToggleBtn.addEventListener("click", () => {
+      mdRawMode = !mdRawMode;
+      renderMdModalBody();
+    });
+    mdCopyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(currentMdRaw);
+        mdCopyBtn.textContent = "已複製！";
+        setTimeout(() => { mdCopyBtn.textContent = "複製 MD"; }, 1500);
+      } catch {
+        alert("複製失敗，請切換為原始碼手動複製");
+      }
+    });
+    mdDownloadBtn.addEventListener("click", () => {
+      const blob = new Blob([currentMdRaw], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${currentMdTitle.replace(/[\\/:*?"<>|]/g, "_")}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    mdCloseBtn.addEventListener("click", () => { mdModal.style.display = "none"; });
+    mdModal.addEventListener("click", (e) => { if (e.target === mdModal) mdModal.style.display = "none"; });
+
+    async function loadArticles() {
+      try {
+        const res = await fetch("/api/articles");
+        const data = await res.json();
+        allArticles = data.articles || [];
+        allSkippedUrls = new Set((data.skipped_urls || []).map((s) => normalizeUrlClient(s.url)));
+        selectedArticleIds.clear();
+        updateKbSelectedCount();
+        countText.textContent = String(allArticles.length);
+        const has2019 = allArticles.some((a) => a.published_at === "2019-01-01");
+        kbFixDatesBtn.style.display = has2019 ? "" : "none";
+        buildTree();
+        renderBreadcrumb();
+        renderArticles();
+      } catch (err) {
+        articleList.innerHTML = `<div class="empty-state">載入文章列表失敗：${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    searchInput.addEventListener("input", () => {
+      currentPage = 1;
+      renderArticles();
+    });
+    sortSelect.addEventListener("change", () => {
+      currentPage = 1;
+      renderArticles();
+    });
+    pageSizeSelect.addEventListener("change", () => {
+      currentPage = 1;
+      renderArticles();
+    });
+    kbPrevPageBtn.addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage -= 1;
+        renderArticles();
+      }
+    });
+    kbNextPageBtn.addEventListener("click", () => {
+      const { totalPages } = getPagedArticles();
+      if (currentPage < totalPages) {
+        currentPage += 1;
+        renderArticles();
+      }
+    });
+    function jumpToPage() {
+      const { totalPages } = getPagedArticles();
+      const target = Math.max(1, Math.min(totalPages, Number(kbJumpInput.value) || 1));
+      currentPage = target;
+      renderArticles();
+    }
+    kbJumpBtn.addEventListener("click", jumpToPage);
+    kbJumpInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        jumpToPage();
+      }
+    });
+    kbSelectAllBtn.addEventListener("click", () => {
+      const { items: visible } = getPagedArticles();
+      const allSelected = visible.length > 0 && visible.every((a) => selectedArticleIds.has(a.id));
+      if (allSelected) {
+        visible.forEach((a) => selectedArticleIds.delete(a.id));
+      } else {
+        visible.forEach((a) => selectedArticleIds.add(a.id));
+      }
+      renderArticles();
+      updateKbSelectedCount();
+    });
+    kbDeleteBtn.addEventListener("click", async () => {
+      const ids = Array.from(selectedArticleIds);
+      if (!ids.length) return;
+      if (!confirm(`確定要刪除已勾選的 ${ids.length} 篇文章與對應 Markdown 檔案嗎？`)) return;
+      kbDeleteBtn.disabled = true;
+      try {
+        const res = await fetch("/api/articles/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ids }),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.detail || `HTTP ${res.status}`);
+        }
+        await loadArticles();
+      } catch (err) {
+        alert("刪除失敗：" + err.message);
+        updateKbSelectedCount();
+      }
+    });
+    kbSyncLocalBtn.addEventListener("click", async () => {
+      kbSyncLocalBtn.disabled = true;
+      kbSyncLocalBtn.textContent = "同步中...";
+      try {
+        const res = await fetch("/api/articles/sync-local", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        await loadArticles();
+        alert(`同步完成！新增匯入 ${data.imported} 篇，略過已存在 ${data.skipped} 篇` + (data.errors ? `，失敗 ${data.errors} 篇` : "") + "。");
+      } catch (err) {
+        alert("同步失敗：" + err.message);
+      } finally {
+        kbSyncLocalBtn.disabled = false;
+        kbSyncLocalBtn.textContent = "同步本機 MD";
+      }
+    });
+    kbFixDatesBtn.addEventListener("click", async () => {
+      const targets = allArticles.filter((a) => a.published_at === "2019-01-01");
+      if (!targets.length) {
+        alert("目前沒有發表日期為 2019-01-01 的文章需要修正。");
+        return;
+      }
+      if (!confirm(`共有 ${targets.length} 篇文章的發表日期為 2019-01-01，確定要逐篇補抓正確日期嗎？（會維持自然間隔速度）`)) return;
+      kbFixDatesBtn.disabled = true;
+      let fixed = 0;
+      try {
+        for (let i = 0; i < targets.length; i++) {
+          kbFixDatesBtn.textContent = `修正中 (${i + 1}/${targets.length})...`;
+          const res = await fetch(`/api/articles/${targets[i].id}/fix-date`, { method: "POST" });
+          if (res.ok) fixed += 1;
+        }
+        await loadArticles();
+        alert(`已完成修正 ${fixed} 篇文章的發表日期！`);
+      } catch (err) {
+        alert("修正過程發生錯誤：" + err.message);
+      } finally {
+        kbFixDatesBtn.disabled = false;
+        kbFixDatesBtn.textContent = "修正 2019 日期";
+      }
+    });
+    refreshBtn.addEventListener("click", loadArticles);
+    renderSitePresets();
+    loadArticles();
+  </script>
+</body>
+</html>
